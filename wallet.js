@@ -132,17 +132,13 @@
   }
 
   async function rpc(method, params) {
-    const response = await fetch(RPC, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-    });
-    const json = await response.json();
-    return json.result;
+    if (!root.ClawdReadSdk) throw new Error('RPC SDK unavailable');
+    return (await root.ClawdReadSdk.readRpc('clawd', [RPC], method, params)).result;
   }
 
   function accountRows(result) {
-    const value = result && result.value ? result.value : [];
+    if (!result || !Array.isArray(result.value)) throw new Error('Invalid token account response');
+    const value = result.value;
     const rows = [];
     for (let i = 0; i < value.length; i++) {
       const info = value[i] && value[i].account && value[i].account.data && value[i].account.data.parsed
@@ -184,14 +180,19 @@
 
   async function refresh() {
     const balance = await rpc('getBalance', [vault.address]);
-    const lamports = balance && balance.value ? balance.value : 0;
+    if (!balance || !Number.isSafeInteger(balance.value) || balance.value < 0) throw new Error('Balance unavailable or exceeds safe integer range');
+    const lamports = balance.value;
     const text = formatClawd(lamports) + ' CLAWD';
     const balanceEl = root.document && root.document.getElementById ? root.document.getElementById('balance') : null;
     if (balanceEl) balanceEl.textContent = text;
     const addressEl = root.document && root.document.getElementById ? root.document.getElementById('address') : null;
     if (addressEl) addressEl.textContent = vault.address;
     let holdings = [];
-    try { holdings = await listHoldings(); } catch (error) { holdings = []; }
+    try { holdings = await listHoldings(); } catch (error) {
+      const el = root.document && root.document.getElementById('holdings');
+      if (el) el.textContent = 'Token holdings unavailable';
+      throw new Error('Token holdings unavailable');
+    }
     const holdingsEl = root.document && root.document.getElementById ? root.document.getElementById('holdings') : null;
     renderHoldings(holdingsEl, holdings);
     return { clawd: formatClawd(lamports), text, holdings, address: vault.address };
