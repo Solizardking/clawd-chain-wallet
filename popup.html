@@ -40,7 +40,7 @@
     <p id="shield-reset">The shield pool was reset. The 1.99 test CLAWD in the old pool stays stuck.</p>
     <section>
       <div class="k">Balance</div>
-      <div id="balance">0 CLAWD</div>
+      <div id="balance">Unavailable</div>
       <p id="address">Local address</p>
       <p id="status">Unlocking local key</p>
     </section>
@@ -51,18 +51,19 @@
     </section>
     <section>
       <div class="k">Tokens</div>
-      <div id="holdings">No tokens yet</div>
+      <div id="holdings">Not loaded</div>
     </section>
     <section>
-      <div class="k">Send CLAWD</div>
+      <div class="k">Sign message (testnet)</div>
       <label>Recipient<input id="to" type="text" autocomplete="off" placeholder="Recipient address"></label>
       <label>Amount<input id="amount" type="text" inputmode="decimal" placeholder="0.00"></label>
-      <button id="send" type="button">Sign transfer</button>
-      <p id="signed">Signature stays on this device until you broadcast it.</p>
+      <button id="send" type="button">Sign message</button>
+      <p id="signed">Signs a message only; does not create or broadcast a transaction.</p>
     </section>
   </main>
   <script src="pow.js"></script>
   <script src="names.js"></script>
+  <script src="sdk-read-rpc.js"></script>
   <script src="wallet.js"></script>
   <script src="popup.js"></script>
 </body>
